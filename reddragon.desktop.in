@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Reddragon
+Comment=Manage the Redragon K728 Pro keyboard
+Exec=@BIN@
+Icon=input-keyboard
+Categories=Settings;HardwareSettings;
+Terminal=false

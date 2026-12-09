@@ -24,6 +24,9 @@ sudo udevadm trigger --subsystem-match=hidraw
 go build -o reddragon .
 ```
 
+To put `reddragon` on your `PATH` and in the app launcher, run `make install`
+(it installs under `~/.local`; `make uninstall` removes it).
+
 ## Use
 
 ```sh
