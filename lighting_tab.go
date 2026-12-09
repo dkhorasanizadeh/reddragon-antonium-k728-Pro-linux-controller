@@ -2,6 +2,7 @@ package main
 
 import (
 	"image/color"
+	"time"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
@@ -55,12 +56,15 @@ func (e *editor) newLightingPanel() fyne.CanvasObject {
 	p.speed.OnChanged = func(v float64) {
 		e.editEffect(func(s *keyboard.EffectSetting) { s.Speed = int(v) })
 	}
-	return widget.NewForm(
+	form := widget.NewForm(
 		widget.NewFormItem("Effect", p.effect),
 		widget.NewFormItem("Color", container.NewHBox(p.swatch, p.color, p.rainbow)),
 		widget.NewFormItem("Brightness", p.brightness),
 		widget.NewFormItem("Speed", p.speed),
 	)
+	note := widget.NewLabel("The keyboard above previews the effect. It is an approximation: the real animation runs in the keyboard's firmware.")
+	note.Wrapping = fyne.TextWrapWord
+	return container.NewVBox(form, note)
 }
 
 func (e *editor) editEffect(change func(*keyboard.EffectSetting)) {
@@ -145,4 +149,23 @@ func enable(widget fyne.Disableable, on bool) {
 	} else {
 		widget.Disable()
 	}
+}
+
+func (e *editor) animate() {
+	go func() {
+		for range time.Tick(time.Second / 30) {
+			fyne.Do(func() {
+				if e.tab == tabLighting {
+					e.board.paint(e)
+				}
+			})
+		}
+	}()
+}
+
+func (e *editor) previewFrame() map[string]keyboard.RGB {
+	if e.profile.Effect == keyboard.SelfDefine {
+		return e.profile.KeyColors
+	}
+	return keyboard.PreviewFrame(e.profile.Effect, e.profile.Setting(e.profile.Effect), time.Since(e.started).Seconds())
 }

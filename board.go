@@ -56,17 +56,16 @@ func newBoard(tap func(string)) board {
 }
 
 func (b board) paint(e *editor) {
+	var preview map[string]keyboard.RGB
+	if e.tab == tabLighting {
+		preview = e.previewFrame()
+	}
 	for name, cap := range b.caps {
 		fill := capIdle
 		var border color.Color = color.Transparent
 		switch e.tab {
 		case tabLighting:
-			setting := e.profile.Setting(e.profile.Effect)
-			if e.profile.Effect == keyboard.SelfDefine {
-				fill = capColor(e.profile.KeyColors[name])
-			} else if keyboard.Effects[e.profile.Effect].Color && !setting.Rainbow {
-				fill = capColor(setting.Color)
-			}
+			fill = capColor(preview[name])
 		case tabColors:
 			fill = capColor(e.profile.KeyColors[name])
 		case tabKeys, tabMacros:

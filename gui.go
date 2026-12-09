@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"time"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -39,6 +40,7 @@ type editor struct {
 	music    musicPanel
 	bar      barPanel
 	syncing  bool
+	started  time.Time
 }
 
 func runGUI() error {
@@ -54,6 +56,7 @@ func runGUI() error {
 			fmt.Println("could not save profile:", err)
 		}
 	})
+	e.animate()
 	e.window.ShowAndRun()
 	return nil
 }
@@ -63,6 +66,7 @@ func newEditor(window fyne.Window, profile keyboard.Profile) *editor {
 		window:  window,
 		profile: profile,
 		tab:     tabLighting,
+		started: time.Now(),
 		status:  widget.NewLabel("Changes reach the keyboard when you press Apply."),
 	}
 	e.board = newBoard(e.tapKey)
